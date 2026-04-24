@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Disaster Alert System</title>
+
+<style>
+:root {
+    --primary: #d32f2f;
+    --dark: #263238;
+    --light: #eceff1;
+    --success: #2e7d32;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: var(--light);
+}
+
+.navbar {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 15px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.container {
+    padding: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+h2 {
+    color: var(--primary);
+    margin-top: 0;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+}
+
+th {
+    background: #f4f4f4;
+}
+
+/* Responsive */
+@media(max-width:600px) {
+    .navbar {
+        font-size: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">Smart Disaster Alert System</div>
+
+<div class="container">
+
+    <div class="grid">
+
+        <!-- Add Alert -->
+        <div class="card">
+            <h2>Raise Alert</h2>
+            <input type="text" id="loc" placeholder="Location">
+            
+            <select id="type">
+                <option>Flood</option>
+                <option>Fire</option>
+                <option>Earthquake</option>
+            </select>
+
+            <select id="severity">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+            </select>
+
+            <button onclick="addAlert()">Add Alert</button>
+        </div>
+
+        <!-- Manage -->
+        <div class="card">
+            <h2>Manage Alert</h2>
+            <input type="number" id="alertId" placeholder="Enter ID">
+            <input type="text" id="newStatus" placeholder="New Status">
+
+            <button onclick="updateAlert()">Update Status</button>
+            <button onclick="deleteAlert()" style="background:#555;">Delete Alert</button>
+        </div>
+
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <h2>All Alerts</h2>
+        <table id="alertTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Location</th>
+                    <th>Type</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+let alerts = [];
+let idCounter = 1;
+
+// Add Alert
+function addAlert() {
+    let loc = document.getElementById("loc").value.trim();
+    let type = document.getElementById("type").value;
+    let severity = document.getElementById("severity").value;
+
+    if (loc === "") {
+        alert("Enter location!");
+        return;
+    }
+
+    alerts.push({
+        id: idCounter++,
+        location: loc,
+        type: type,
+        severity: severity,
+        status: "Active"
+    });
+
+    renderTable();
+    clearInputs();
+}
+
+// Update Alert
+function updateAlert() {
+    let id = parseInt(document.getElementById("alertId").value);
+    let status = document.getElementById("newStatus").value;
+
+    let found = alerts.find(a => a.id === id);
+
+    if (found) {
+        found.status = status;
+        renderTable();
+    } else {
+        alert("Alert not found");
+    }
+}
+
+// Delete Alert
+function deleteAlert() {
+    let id = parseInt(document.getElementById("alertId").value);
+
+    alerts = alerts.filter(a => a.id !== id);
+    renderTable();
+}
+
+// Render Table
+function renderTable() {
+    let tbody = document.querySelector("#alertTable tbody");
+    tbody.innerHTML = "";
+
+    alerts.forEach(a => {
+        let row = `
+        <tr>
+            <td>${a.id}</td>
+            <td>${a.location}</td>
+            <td>${a.type}</td>
+            <td>${a.severity}</td>
+            <td>${a.status}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+}
+
+// Clear Inputs
+function clearInputs() {
+    document.getElementById("loc").value = "";
+}
+</script>
+
+</body>
+</html>
